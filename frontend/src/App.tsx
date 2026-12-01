@@ -11,24 +11,41 @@ interface Model {
 }
 
 function mergeGeometries(geometries: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  if (geometries.length === 0) return new THREE.BufferGeometry()
   if (geometries.length === 1) return geometries[0]
-  const merged = new THREE.BufferGeometry()
-  const positionAttr = geometries[0].getAttribute('position')
-  const totalVertices = geometries.reduce((sum, g) => sum + g.getAttribute('position').count, 0)
+
+  const first = geometries[0]
+  const positionAttr = first.getAttribute('position')
+  
+  // Build merged position from geometries that have position attributes
+  const geometriesWithPos = geometries.filter(g => g.getAttribute('position') !== null)
+  if (geometriesWithPos.length === 0) {
+    // No geometry has position data; return a minimal empty geometry
+    const empty = new THREE.BufferGeometry()
+    empty.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3))
+    return empty
+  }
+
+  // Use the first geometry with position as the reference for attribute counts
+  const refPos = geometriesWithPos[0].getAttribute('position')
+  const totalVertices = geometriesWithPos.reduce(
+    (sum, g) => sum + g.getAttribute('position').count, 0
+  )
   const mergedPosition = new Float32Array(totalVertices * 3)
   let offset = 0
-  for (const g of geometries) {
+  for (const g of geometriesWithPos) {
     const pos = g.getAttribute('position')
     mergedPosition.set(pos.array, offset)
     offset += pos.count * 3
   }
   merged.setAttribute('position', new THREE.BufferAttribute(mergedPosition, 3))
-  
-  const normalAttr = geometries[0].getAttribute('normal')
-  if (normalAttr) {
+
+  // Merge normals if the reference geometry has them
+  const hasNormals = first.getAttribute('normal') !== null
+  if (hasNormals) {
     const mergedNormal = new Float32Array(totalVertices * 3)
     offset = 0
-    for (const g of geometries) {
+    for (const g of geometriesWithPos) {
       const norm = g.getAttribute('normal')
       if (norm) {
         mergedNormal.set(norm.array, offset)
@@ -37,12 +54,13 @@ function mergeGeometries(geometries: THREE.BufferGeometry[]): THREE.BufferGeomet
     }
     merged.setAttribute('normal', new THREE.BufferAttribute(mergedNormal, 3))
   }
-  
-  const uvAttr = geometries[0].getAttribute('uv')
-  if (uvAttr) {
+
+  // Merge UVs if the reference geometry has them
+  const hasUVs = first.getAttribute('uv') !== null
+  if (hasUVs) {
     const mergedUV = new Float32Array(totalVertices * 2)
     offset = 0
-    for (const g of geometries) {
+    for (const g of geometriesWithPos) {
       const uv = g.getAttribute('uv')
       if (uv) {
         mergedUV.set(uv.array, offset)
@@ -51,7 +69,7 @@ function mergeGeometries(geometries: THREE.BufferGeometry[]): THREE.BufferGeomet
     }
     merged.setAttribute('uv', new THREE.BufferAttribute(mergedUV, 2))
   }
-  
+
   return merged
 }
 
