@@ -70,6 +70,25 @@ def get_model(model_id: str):
             continue
     raise HTTPException(404, "Model not found")
 
+@app.get("/api/models/{model_id}/info")
+def get_model_info(model_id: str):
+    if ".." in model_id or model_id.startswith("/"):
+        raise HTTPException(400, "Invalid model ID")
+    for ext in [".stl", ".step", ".stp", ".obj", ".gltf", ".glb"]:
+        path = MODELS_DIR / f"{model_id}{ext}"
+        try:
+            if path.is_file() and path.exists():
+                return {
+                    "id": model_id,
+                    "name": path.name,
+                    "format": ext,
+                    "size_bytes": path.stat().st_size,
+                    "url": f"/api/models/{model_id}",
+                }
+        except OSError:
+            continue
+    raise HTTPException(404, "Model not found")
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
