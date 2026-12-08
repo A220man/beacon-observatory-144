@@ -25,3 +25,13 @@ def test_list_models():
 def test_get_model_not_found():
     response = client.get("/api/models/nonexistent")
     assert response.status_code == 404
+
+def test_get_model_info_includes_last_modified():
+    """Verify that model info endpoint returns last_modified timestamp."""
+    response = client.get('/api/models/cube/info')
+    assert response.status_code == 200
+    data = response.json()
+    assert 'last_modified' in data, 'Model info missing last_modified'
+    assert isinstance(data['last_modified'], float), f'last_modified should be float, got {type(data["last_modified"])}'
+    # Verify it's a reasonable Unix timestamp (should be > 0)
+    assert data['last_modified'] > 0
