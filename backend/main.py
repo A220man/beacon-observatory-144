@@ -78,11 +78,13 @@ def get_model_info(model_id: str):
         path = MODELS_DIR / f"{model_id}{ext}"
         try:
             if path.is_file() and path.exists():
+                stat_result = path.stat()
                 return {
                     "id": model_id,
                     "name": path.name,
                     "format": ext,
-                    "size_bytes": path.stat().st_size,
+                    "size_bytes": stat_result.st_size,
+                    "last_modified": stat_result.st_mtime,
                     "url": f"/api/models/{model_id}",
                 }
         except OSError:
