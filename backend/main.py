@@ -82,7 +82,8 @@ def get_model_info(model_id: str):
                 return {
                     "id": model_id,
                     "name": path.name,
-                    "format": ext,
+                    "format": ext.lstrip('.'),  # normalized without leading dot
+    "content_type": {'.stl': 'model/stl', '.step': 'application/step', '.stp': 'application/step', '.obj': 'model/obj', '.gltf': 'model/gltf', '.glb': 'model/glb'}.get(ext, 'application/octet-stream'),
                     "size_bytes": stat_result.st_size,
                     "last_modified": stat_result.st_mtime,
                     "url": f"/api/models/{model_id}",

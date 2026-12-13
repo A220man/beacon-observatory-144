@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.11.0 — work-in-progress checkpoint
+
+Partial code published for continued development. Known issues: STATUS.md.
+
 ## 1.10.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
@@ -66,3 +70,10 @@ Partial code published for continued development. Known issues: STATUS.md.
 ## 1.0.0 — work-in-progress checkpoint
 
 Partial code published for continued development. Known issues: STATUS.md.
+
+## 1.10.1 — work-in-progress checkpoint
+
+Added `content_type` field to the `/api/models/{model_id}/info` endpoint in `backend/main.py`.
+The field provides the MIME type based on file extension (e.g., `model/stl` for `.stl`,
+`application/step` for `.step/.stp`), enabling the frontend to determine the content type
+without inferring from the filename extension.
