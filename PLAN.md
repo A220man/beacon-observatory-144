@@ -38,8 +38,9 @@ Acceptance:
 - Backend serves .step/.stp files from models directory
 - Frontend loads and renders STEP files using three-stdlib AssimpLoader
 - Model info shows STEP format correctly
+- content_type field in model info endpoint
 
 Implementation: `backend/main.py`, `frontend/src/App.tsx`
 
-Tests: `backend/test_main.py`, `frontend/src/App.test.tsx`
+Tests: `backend/test_main.py`, `frontend/src/App.test.tsx`, `test_get_model_info_includes_content_type`
 

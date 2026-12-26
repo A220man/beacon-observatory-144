@@ -35,3 +35,11 @@ def test_get_model_info_includes_last_modified():
     assert isinstance(data['last_modified'], float), f'last_modified should be float, got {type(data["last_modified"])}'
     # Verify it's a reasonable Unix timestamp (should be > 0)
     assert data['last_modified'] > 0
+def test_get_model_info_includes_content_type():
+    """Verify that model info endpoint returns content_type field."""
+    response = client.get('/api/models/cube/info')
+    assert response.status_code == 200
+    data = response.json()
+    assert 'content_type' in data, 'Model info missing content_type'
+    # Verify it's a valid MIME type
+    assert data['content_type'] in ['model/stl', 'application/step', 'model/obj', 'model/gltf', 'model/glb', 'application/octet-stream']
