@@ -1,6 +1,6 @@
 {
   "name": "beacon-observatory-frontend",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "private": true,
   "dependencies": {
     "@react-three/drei": "^9.115.0",
